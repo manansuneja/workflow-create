@@ -324,6 +324,7 @@ Generated skills must follow core requirements:
 - Names use lowercase kebab-case, no spaces, underscores, capitals, `claude`, or `anthropic`.
 - Exactly one skill in the family is named `<prefix>-workflow`; it is the coordinator.
 - `SKILL.md` is named exactly `SKILL.md`.
+- `SKILL.md` is saved as UTF-8 without BOM and starts at byte 1 with literal `---`; no invisible bytes may appear before frontmatter.
 - Description states what the skill does and when to use it, includes realistic trigger phrases, stays under 1024 characters, and contains no angle brackets.
 - Every generated skill carries the Workflow Creator signature (see Signature And Watermark below).
 - Use `scripts/` for deterministic fragile checks, `references/` for on-demand context, and `assets/` for files used in output.
@@ -414,6 +415,7 @@ To make an ordering change permanent (a new default order, or a step that should
 Run static validation before finishing:
 
 - Frontmatter names match folder names and the `linkages.md` registry.
+- Every `SKILL.md` starts at byte 1 with literal `---` and has no UTF-8 BOM before frontmatter.
 - Exactly one family skill is named `<prefix>-workflow`.
 - Every family skill name starts with the workflow prefix.
 - Parent `linkages.md` lists every member and matches actual paths.

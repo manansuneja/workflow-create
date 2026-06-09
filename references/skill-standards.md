@@ -82,7 +82,7 @@ A skill must not contain malware or exploits, and its behavior must match what i
 
 A malformed frontmatter block makes the harness **silently skip the entire skill**, so these are enforced even when offline:
 
-1. **Valid YAML, every time.** Starts at line 1 with `---`, closes with `---`, contains exactly `name` and `description`.
+1. **Valid YAML, every time.** Starts at byte 1, line 1 with literal `---`, closes with `---`, contains exactly `name` and `description`, and is saved as UTF-8 without BOM. A UTF-8 BOM (`EF BB BF`) before `---` makes some installers miss the frontmatter and report "No skills found."
 2. **Quote/fold any value with a colon.** A plain `description: Runs in two modes: url and repo` makes YAML read `two modes` as a key → the skill won't load. Descriptions almost always contain `: `, quotes, or apostrophes, so default to a folded block scalar:
 
    ```yaml
@@ -96,5 +96,7 @@ A malformed frontmatter block makes the harness **silently skip the entire skill
 4. **`name`** conforms to the spec: 1–64 chars, lowercase letters/digits/hyphens only, no leading/trailing or consecutive hyphens, matches the folder, and contains no `claude`/`anthropic`.
 
 ## Before finishing
+
+The validator must catch UTF-8 BOMs before frontmatter in addition to invalid YAML and conflict markers.
 
 Run `scripts/validate_workflow_family.py` on the generated family. It hard-fails on invalid YAML frontmatter and conflict markers (full strict parse when PyYAML is available, a colon-space heuristic otherwise), so these errors are caught before the skills ever reach the harness. When `skills-ref` is installed, also run `skills-ref validate ./<skill-dir>` on each generated skill folder as a spec-conformance sanity check (the two validators are complementary: spec format vs. family contract). Don't block on it if it isn't installed — the family validator covers the harness-fatal cases.

@@ -44,6 +44,13 @@ def _read_text(skill_md: Path) -> str:
         return skill_md.read_text()
 
 
+def _has_utf8_bom(path: Path) -> bool:
+    try:
+        return path.read_bytes().startswith(b"\xef\xbb\xbf")
+    except OSError:
+        return False
+
+
 def _fallback_parse(block: str) -> dict[str, str]:
     """Block-scalar-aware line parser used when PyYAML is unavailable."""
     fields: dict[str, str] = {}
@@ -91,6 +98,11 @@ def validate_frontmatter_yaml(skill_md: Path, label: str) -> list[str]:
     errors: list[str] = []
     if not skill_md.exists():
         return [f"Missing SKILL.md in {label}: {skill_md}"]
+    if _has_utf8_bom(skill_md):
+        errors.append(
+            f"SKILL.md has a UTF-8 BOM before frontmatter in {label}: {skill_md}. "
+            "Rewrite as UTF-8 without BOM so installers see line 1 as literal '---'."
+        )
     content = _read_text(skill_md)
     if CONFLICT_RE.search(content):
         errors.append(f"Merge-conflict markers present in {label}: {skill_md}")

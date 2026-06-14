@@ -1,5 +1,7 @@
 # Workflow Creator
 
+[![skills.sh](https://skills.sh/b/manansuneja/workflow-create)](https://skills.sh/manansuneja/workflow-create)
+
 **Turn something you do over and over into a reusable skill your coding agent can run for you — built once, run any time.**
 
 `/workflow-create` is a skill that *creates skills*. You describe a workflow in plain language; it designs and writes a small set of skills for you (one main "coordinator" plus a few focused steps), wires them together, and gives you a single command to run the whole thing later.
@@ -165,4 +167,3 @@ Five families built and validated to show the range — from a one-skill job to 
 ## Learn more
 
 - Check a generated workflow's structure: `python scripts/validate_workflow_family.py <your-workflow-folder>`
-
